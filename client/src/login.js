@@ -49,10 +49,8 @@ function renderLoginPage() {
         <!-- Brand Header -->
         <div class="text-center space-y-2">
           <a href="${BASE_URL}" class="inline-flex items-center gap-2.5 group">
-            <span class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-sm group-hover:scale-105 transition-transform">
-              TP
-            </span>
-            <span class="text-xl font-bold text-emerald-950">Tree Tracker</span>
+            <img src="${BASE_URL}canopy-mark.svg" alt="" class="w-11 h-11 rounded-2xl shadow-sm group-hover:scale-105 transition-transform" />
+            <span class="text-xl font-bold text-emerald-950">Canopy</span>
           </a>
           <p class="text-sm text-slate-600">
             Sign in to access <span class="font-semibold text-emerald-800">${targetMeta.label}</span>

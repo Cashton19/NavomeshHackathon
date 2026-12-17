@@ -4,6 +4,7 @@ import { getSessionUser, isAuthenticated, redirectToLogin } from '../utils/authS
 
 const ACTIVE_BTN_CLASSES = ['bg-emerald-600', 'text-white', 'shadow-sm'];
 const INACTIVE_BTN_CLASSES = ['text-emerald-900', 'hover:bg-emerald-100/80'];
+const BRAND_MARK = `${import.meta.env.BASE_URL}canopy-mark.svg`;
 
 const LOCK_ICON_SVG = `<svg class="w-3.5 h-3.5 shrink-0 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0v4"/></svg>`;
 
@@ -46,11 +47,9 @@ export function mountNavigation(container, initialActiveId, { onSelect, onLogout
         <!-- Mobile top navbar bar -->
         <div class="flex md:hidden items-center justify-between gap-3">
           <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shadow-sm shrink-0">
-              TP
-            </div>
+            <img src="${BRAND_MARK}" alt="" class="w-9 h-9 rounded-xl shadow-sm shrink-0" />
             <div class="min-w-0">
-              <h1 class="text-base font-bold text-emerald-950 leading-tight truncate">Tree Tracker</h1>
+              <h1 class="text-base font-bold text-emerald-950 leading-tight truncate">Canopy</h1>
               <p id="mobile-active-label" class="text-xs text-emerald-700 truncate"></p>
             </div>
           </div>
@@ -71,12 +70,10 @@ export function mountNavigation(container, initialActiveId, { onSelect, onLogout
 
         <!-- Desktop sidebar header -->
         <div class="hidden md:flex items-center gap-3 px-2">
-          <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
-            TP
-          </div>
+          <img src="${BRAND_MARK}" alt="" class="w-10 h-10 rounded-xl shadow-sm" />
           <div>
-            <h1 class="text-lg font-bold text-emerald-950 leading-tight">Tree Tracker</h1>
-            <p class="text-xs text-emerald-700">Plantation &amp; Care Log</p>
+            <h1 class="text-lg font-bold text-emerald-950 leading-tight">Canopy</h1>
+            <p class="text-xs text-emerald-700">Grow greener, together</p>
           </div>
         </div>
 
