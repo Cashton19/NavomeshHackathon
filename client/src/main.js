@@ -6,6 +6,15 @@ import { renderRegisterTreeView } from './components/views/RegisterTreeView.js';
 import { renderMaintenanceView } from './components/views/MaintenanceView.js';
 import { renderLocationView } from './components/views/LocationView.js';
 import { renderTreeDetailsView } from './components/views/TreeDetailsView.js';
+import { fetchCurrentUser, logoutUser } from './api/authApi.js';
+import {
+  clearSession,
+  getSessionUser,
+  isAuthenticated,
+  redirectToLogin,
+  saveSession,
+  getSessionToken,
+} from './utils/authSession.js';
 
 const VIEW_RENDERERS = {
   dashboard: renderDashboardView,
@@ -15,9 +24,29 @@ const VIEW_RENDERERS = {
   'tree-details': renderTreeDetailsView,
 };
 
-let activeViewId = 'dashboard';
+let activeViewId = resolveInitialTab();
+let navControl = null;
+
+function resolveInitialTab() {
+  const params = new URLSearchParams(window.location.search);
+  const requested = params.get('tab');
+  const match = NAV_ITEMS.find((item) => item.id === requested);
+  return match ? match.id : 'dashboard';
+}
+
+function canAccessView(viewId) {
+  const item = NAV_ITEMS.find((entry) => entry.id === viewId);
+  if (!item) return true;
+  if (item.requiresAuth && !isAuthenticated()) {
+    redirectToLogin(item.id);
+    return false;
+  }
+  return true;
+}
 
 function initLayout() {
+  if (!canAccessView(activeViewId)) return;
+
   const app = document.querySelector('#app');
   app.innerHTML = `
     <div class="min-h-screen flex flex-col md:flex-row bg-slate-50 text-slate-900">
@@ -30,12 +59,29 @@ function initLayout() {
   `;
 
   const navEl = document.querySelector('#navigation');
-  mountNavigation(navEl, activeViewId, (nextId) => {
-    activeViewId = nextId;
-    renderView();
+  navControl = mountNavigation(navEl, activeViewId, {
+    onSelect(nextId) {
+      if (!canAccessView(nextId)) return false;
+      if (nextId !== activeViewId) {
+        activeViewId = nextId;
+        renderView();
+      }
+      return true;
+    },
+    async onLogout() {
+      await logoutUser();
+      navControl?.refreshAuth();
+      const currentMeta = NAV_ITEMS.find((item) => item.id === activeViewId);
+      if (currentMeta?.requiresAuth) {
+        activeViewId = 'dashboard';
+        navControl?.setActive('dashboard');
+        renderView();
+      }
+    },
   });
 
   renderView();
+  verifyExistingSession();
 }
 
 function renderView() {
@@ -43,11 +89,33 @@ function renderView() {
   const activeMeta = NAV_ITEMS.find((item) => item.id === activeViewId) || NAV_ITEMS[0];
   const renderSection = VIEW_RENDERERS[activeMeta.id];
 
-  renderSection(mainEl, activeMeta);
+  renderSection(mainEl, activeMeta, getSessionUser());
 
   const section = mainEl.firstElementChild;
   if (section) {
     section.classList.add('view-enter');
+  }
+}
+
+async function verifyExistingSession() {
+  if (!isAuthenticated()) return;
+
+  try {
+    const user = await fetchCurrentUser();
+    const token = getSessionToken();
+    if (token && user) {
+      saveSession(token, user);
+      navControl?.refreshAuth();
+    }
+  } catch (error) {
+    if (error.status === 401) {
+      clearSession();
+      navControl?.refreshAuth();
+      const currentMeta = NAV_ITEMS.find((item) => item.id === activeViewId);
+      if (currentMeta?.requiresAuth) {
+        redirectToLogin(activeViewId);
+      }
+    }
   }
 }
 

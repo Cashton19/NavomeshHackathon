@@ -1,14 +1,17 @@
 import { NAV_ITEMS } from './navItems.js';
+import { getSessionUser, isAuthenticated, redirectToLogin } from '../utils/authSession.js';
 
 const ACTIVE_BTN_CLASSES = ['bg-emerald-600', 'text-white', 'shadow-sm'];
 const INACTIVE_BTN_CLASSES = ['text-emerald-900', 'hover:bg-emerald-100/80'];
+
+const LOCK_ICON_SVG = `<svg class="w-3.5 h-3.5 shrink-0 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0v4"/></svg>`;
 
 /**
  * Mount responsive navigation:
  * - Mobile (< md): sticky top navbar with smooth slide/fade drawer transition.
  * - Desktop (md+): 30% sticky sidebar.
  */
-export function mountNavigation(container, initialActiveId, onSelect) {
+export function mountNavigation(container, initialActiveId, { onSelect, onLogout }) {
   let activeId = initialActiveId;
   let isMenuOpen = false;
 
@@ -18,10 +21,13 @@ export function mountNavigation(container, initialActiveId, onSelect) {
         type="button"
         data-nav-id="${item.id}"
         aria-current="false"
-        class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-medium transition-all duration-200 ease-out cursor-pointer"
+        class="w-full flex items-center justify-between gap-2 px-4 py-3 rounded-xl text-left font-medium transition-all duration-200 ease-out cursor-pointer"
       >
-        ${item.icon}
-        <span class="truncate">${item.label}</span>
+        <span class="flex items-center gap-3 min-w-0">
+          ${item.icon}
+          <span class="truncate">${item.label}</span>
+        </span>
+        ${item.requiresAuth ? `<span data-lock-for="${item.id}" title="Login required">${LOCK_ICON_SVG}</span>` : ''}
       </button>
     `
   ).join('');
@@ -75,13 +81,15 @@ export function mountNavigation(container, initialActiveId, onSelect) {
             <nav aria-label="Main sections" class="space-y-1.5 pt-2 md:pt-0">
               ${navButtons}
             </nav>
+
+            <!-- Mobile session status inside drawer -->
+            <div id="mobile-auth-footer" class="md:hidden mt-3 pt-3 border-t border-emerald-200/80 flex items-center justify-between gap-2 px-1"></div>
           </div>
         </div>
       </div>
 
-      <div class="hidden md:block mt-8 pt-4 border-t border-emerald-200 px-2 text-xs text-emerald-700">
-        Select a section to switch views
-      </div>
+      <!-- Desktop session footer -->
+      <div id="desktop-auth-footer" class="hidden md:block mt-8 pt-4 border-t border-emerald-200 px-2"></div>
     </div>
   `;
 
@@ -90,6 +98,9 @@ export function mountNavigation(container, initialActiveId, onSelect) {
   const drawer = container.querySelector('#nav-drawer');
   const mobileActiveLabel = container.querySelector('#mobile-active-label');
   const buttons = Array.from(container.querySelectorAll('[data-nav-id]'));
+  const lockBadges = Array.from(container.querySelectorAll('[data-lock-for]'));
+  const mobileAuthFooter = container.querySelector('#mobile-auth-footer');
+  const desktopAuthFooter = container.querySelector('#desktop-auth-footer');
 
   function syncMenuState() {
     toggleBtn.setAttribute('aria-expanded', String(isMenuOpen));
@@ -113,6 +124,57 @@ export function mountNavigation(container, initialActiveId, onSelect) {
     });
   }
 
+  function syncAuthUI() {
+    const signedIn = isAuthenticated();
+    const user = getSessionUser();
+
+    lockBadges.forEach((badge) => {
+      badge.classList.toggle('hidden', signedIn);
+    });
+
+    const footerMarkup = signedIn
+      ? `
+        <div class="flex items-center justify-between gap-2 w-full">
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-emerald-950 truncate">${user?.name || 'Signed In'}</p>
+            <p class="text-[11px] text-emerald-700 truncate">${user?.email || 'Active session'}</p>
+          </div>
+          <button
+            type="button"
+            data-auth-action="logout"
+            class="shrink-0 rounded-lg border border-emerald-200 bg-white px-2.5 py-1 text-xs font-semibold text-emerald-900 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition-colors cursor-pointer"
+          >
+            Sign Out
+          </button>
+        </div>
+      `
+      : `
+        <div class="flex items-center justify-between gap-2 w-full">
+          <span class="text-xs text-emerald-800">Guest mode (Dashboard)</span>
+          <button
+            type="button"
+            data-auth-action="login"
+            class="shrink-0 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors cursor-pointer"
+          >
+            Sign In
+          </button>
+        </div>
+      `;
+
+    mobileAuthFooter.innerHTML = footerMarkup;
+    desktopAuthFooter.innerHTML = footerMarkup;
+
+    container.querySelectorAll('[data-auth-action]').forEach((actionBtn) => {
+      actionBtn.addEventListener('click', () => {
+        if (actionBtn.dataset.authAction === 'login') {
+          redirectToLogin('register-tree');
+        } else {
+          onLogout();
+        }
+      });
+    });
+  }
+
   toggleBtn.addEventListener('click', () => {
     isMenuOpen = !isMenuOpen;
     syncMenuState();
@@ -125,14 +187,25 @@ export function mountNavigation(container, initialActiveId, onSelect) {
         isMenuOpen = false;
         syncMenuState();
       }
-      if (nextId && nextId !== activeId) {
+      if (!nextId) return;
+
+      const selected = onSelect(nextId);
+      if (selected) {
         activeId = nextId;
         syncActiveButton();
-        onSelect(nextId);
       }
     });
   });
 
   syncMenuState();
   syncActiveButton();
+  syncAuthUI();
+
+  return {
+    refreshAuth: syncAuthUI,
+    setActive(nextId) {
+      activeId = nextId;
+      syncActiveButton();
+    },
+  };
 }
