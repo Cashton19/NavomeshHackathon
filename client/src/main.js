@@ -7,6 +7,7 @@ import { renderMaintenanceView } from './components/views/MaintenanceView.js';
 import { renderLocationView } from './components/views/LocationView.js';
 import { renderTreeDetailsView } from './components/views/TreeDetailsView.js';
 import { fetchCurrentUser, logoutUser } from './api/authApi.js';
+import { isAuthBypassedForTab } from './config/devFlags.js';
 import {
   clearSession,
   getSessionUser,
@@ -37,7 +38,7 @@ function resolveInitialTab() {
 function canAccessView(viewId) {
   const item = NAV_ITEMS.find((entry) => entry.id === viewId);
   if (!item) return true;
-  if (item.requiresAuth && !isAuthenticated()) {
+  if (item.requiresAuth && !isAuthBypassedForTab(item.id) && !isAuthenticated()) {
     redirectToLogin(item.id);
     return false;
   }

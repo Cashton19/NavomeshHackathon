@@ -1,4 +1,5 @@
 import { NAV_ITEMS } from './navItems.js';
+import { isAuthBypassedForTab } from '../config/devFlags.js';
 import { getSessionUser, isAuthenticated, redirectToLogin } from '../utils/authSession.js';
 
 const ACTIVE_BTN_CLASSES = ['bg-emerald-600', 'text-white', 'shadow-sm'];
@@ -15,8 +16,15 @@ export function mountNavigation(container, initialActiveId, { onSelect, onLogout
   let activeId = initialActiveId;
   let isMenuOpen = false;
 
-  const navButtons = NAV_ITEMS.map(
-    (item) => `
+  const navButtons = NAV_ITEMS.map((item) => {
+    const devBypassed = isAuthBypassedForTab(item.id);
+    const badgeMarkup = devBypassed
+      ? `<span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-800">DEV</span>`
+      : item.requiresAuth
+        ? `<span data-lock-for="${item.id}" title="Login required">${LOCK_ICON_SVG}</span>`
+        : '';
+
+    return `
       <button
         type="button"
         data-nav-id="${item.id}"
@@ -27,10 +35,10 @@ export function mountNavigation(container, initialActiveId, { onSelect, onLogout
           ${item.icon}
           <span class="truncate">${item.label}</span>
         </span>
-        ${item.requiresAuth ? `<span data-lock-for="${item.id}" title="Login required">${LOCK_ICON_SVG}</span>` : ''}
+        ${badgeMarkup}
       </button>
-    `
-  ).join('');
+    `;
+  }).join('');
 
   container.innerHTML = `
     <div class="md:h-full flex flex-col justify-between p-4 md:p-6">
