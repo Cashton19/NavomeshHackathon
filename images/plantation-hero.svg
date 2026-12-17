@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" fill="none">
+  <rect width="320" height="220" rx="24" fill="#ECFDF5"/>
+  <circle cx="255" cy="52" r="24" fill="#FDE68A"/>
+  <circle cx="255" cy="52" r="34" fill="#FEF3C7" fill-opacity="0.5"/>
+  <path d="M0 178C48 156 96 154 148 168C204 184 260 158 320 170V220H0V178Z" fill="#A7F3D0"/>
+  <path d="M0 192C72 174 144 182 216 190C256 194 290 184 320 188V220H0V192Z" fill="#34D399" fill-opacity="0.55"/>
+
+  <!-- Left tree -->
+  <rect x="64" y="132" width="10" height="48" rx="4" fill="#78350F"/>
+  <circle cx="69" cy="112" r="28" fill="#10B981"/>
+  <circle cx="53" cy="122" r="18" fill="#059669"/>
+  <circle cx="85" cy="120" r="18" fill="#34D399"/>
+
+  <!-- Center main tree -->
+  <rect x="148" y="110" width="14" height="72" rx="5" fill="#78350F"/>
+  <path d="M155 138L135 120" stroke="#78350F" stroke-width="5" stroke-linecap="round"/>
+  <path d="M155 130L174 114" stroke="#78350F" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="155" cy="86" r="38" fill="#059669"/>
+  <circle cx="129" cy="100" r="24" fill="#10B981"/>
+  <circle cx="182" cy="98" r="24" fill="#34D399"/>
+  <circle cx="156" cy="64" r="22" fill="#34D399"/>
+
+  <!-- Right sapling -->
+  <rect x="234" y="146" width="8" height="36" rx="3" fill="#78350F"/>
+  <path d="M238 152C225 152 218 142 218 134C228 134 238 140 238 152Z" fill="#10B981"/>
+  <path d="M238 146C251 146 258 136 258 128C248 128 238 134 238 146Z" fill="#34D399"/>
+
+  <!-- Birds -->
+  <path d="M104 54C108 49 114 49 118 54C122 49 128 49 132 54" stroke="#065F46" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M180 42C183 38 188 38 191 42C194 38 199 38 202 42" stroke="#065F46" stroke-width="2" stroke-linecap="round"/>
+</svg>
