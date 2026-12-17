@@ -3,10 +3,10 @@
  * Allows direct preview of in-progress views before backend auth is running.
  */
 export const DEV_FLAGS = {
-  BYPASS_REGISTER_TREE_AUTH: true,
-  BYPASS_MAINTENANCE_AUTH: true,
-  BYPASS_LOCATION_AUTH: true,
-  BYPASS_TREE_DETAILS_AUTH: true,
+  BYPASS_REGISTER_TREE_AUTH: false,
+  BYPASS_MAINTENANCE_AUTH: false,
+  BYPASS_LOCATION_AUTH: false,
+  BYPASS_TREE_DETAILS_AUTH: false,
 };
 
 const TAB_FLAG_MAP = {
