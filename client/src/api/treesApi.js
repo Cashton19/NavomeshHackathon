@@ -107,3 +107,44 @@ export async function fetchMyTrees() {
 
   return { trees: getLocalPreviewTrees(), fromLocalPreview: true };
 }
+
+/**
+ * Update a tree's current condition/status via PATCH /api/trees/:id.
+ */
+export async function updateTreeStatus(treeId, status) {
+  try {
+    const response = await fetch(`${API_BASE}/api/trees/${encodeURIComponent(treeId)}`, {
+      method: 'PATCH',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        ...getAuthHeaders(),
+      },
+      body: JSON.stringify({ status }),
+    });
+
+    const data = await response.json().catch(() => ({}));
+    if (response.ok) {
+      return { tree: data.tree || data, savedLocally: false };
+    }
+
+    if (response.status >= 400 && response.status < 500 && response.status !== 404) {
+      throw new Error(data?.message || data?.error || `Failed to update status (${response.status})`);
+    }
+  } catch (error) {
+    if (error.name !== 'TypeError' && !/failed to fetch|network/i.test(error.message)) {
+      throw error;
+    }
+  }
+
+  const existing = getLocalPreviewTrees();
+  const updated = existing.map((tree) =>
+    (tree._id || tree.id) === treeId ? { ...tree, status } : tree
+  );
+  localStorage.setItem(
+    `${DEV_TREES_STORAGE_PREFIX}${getUserScopeKey()}`,
+    JSON.stringify(updated)
+  );
+  const updatedTree = updated.find((tree) => (tree._id || tree.id) === treeId) || { _id: treeId, status };
+  return { tree: updatedTree, savedLocally: true };
+}

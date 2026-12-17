@@ -1,17 +1,12 @@
 import { createTree, fetchMyTrees } from '../../api/treesApi.js';
 import { isAuthBypassedForTab } from '../../config/devFlags.js';
+import { getTreeStatusMeta } from '../../config/treeStatus.js';
 import { isAuthenticated } from '../../utils/authSession.js';
 import { escapeHtml, getTodayDateString } from '../../utils/formatters.js';
 import { mountMapPicker } from '../MapPicker.js';
 import { renderSectionShell } from '../SectionShell.js';
 
 let activeMapController = null;
-
-const STATUS_BADGE_MAP = {
-  alive: { label: 'Alive / Healthy', classes: 'bg-emerald-100 text-emerald-800' },
-  'needs-care': { label: 'Alive (Needs Care)', classes: 'bg-amber-100 text-amber-800' },
-  dead: { label: 'Dead', classes: 'bg-rose-100 text-rose-800' },
-};
 
 /**
  * Render the Register a Tree form, GPS/map selector, and user tree preview list.
@@ -382,7 +377,7 @@ async function loadRegisteredTrees(container) {
 
   listEl.innerHTML = trees
     .map((tree) => {
-      const badge = STATUS_BADGE_MAP[tree.status] || STATUS_BADGE_MAP.alive;
+      const badge = getTreeStatusMeta(tree.status);
       const lat = tree.coordinates?.lat ?? '--';
       const lng = tree.coordinates?.lng ?? '--';
       return `
@@ -390,7 +385,7 @@ async function loadRegisteredTrees(container) {
           <div class="space-y-1 min-w-0">
             <div class="flex flex-wrap items-center gap-2">
               <h4 class="font-bold text-slate-900 text-sm">${escapeHtml(tree.species)}</h4>
-              <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold ${badge.classes}">${badge.label}</span>
+              <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold ${badge.badgeClasses}">${badge.label}</span>
             </div>
             <p class="text-xs text-slate-600">${escapeHtml(tree.locationName)} &bull; Planted ${escapeHtml(tree.plantedDate)}</p>
             ${tree.description ? `<p class="text-xs text-slate-500">${escapeHtml(tree.description)}</p>` : ''}

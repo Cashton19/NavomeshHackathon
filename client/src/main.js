@@ -26,6 +26,7 @@ const VIEW_RENDERERS = {
 };
 
 let activeViewId = resolveInitialTab();
+let selectedTreeId = null;
 let navControl = null;
 
 function resolveInitialTab() {
@@ -41,6 +42,17 @@ function canAccessView(viewId) {
   if (item.requiresAuth && !isAuthBypassedForTab(item.id) && !isAuthenticated()) {
     redirectToLogin(item.id);
     return false;
+  }
+  return true;
+}
+
+function navigateToTab(nextId, { treeId = null } = {}) {
+  if (!canAccessView(nextId)) return false;
+  selectedTreeId = treeId;
+  if (nextId !== activeViewId || treeId) {
+    activeViewId = nextId;
+    navControl?.setActive(nextId);
+    renderView();
   }
   return true;
 }
@@ -62,18 +74,13 @@ function initLayout() {
   const navEl = document.querySelector('#navigation');
   navControl = mountNavigation(navEl, activeViewId, {
     onSelect(nextId) {
-      if (!canAccessView(nextId)) return false;
-      if (nextId !== activeViewId) {
-        activeViewId = nextId;
-        renderView();
-      }
-      return true;
+      return navigateToTab(nextId);
     },
     async onLogout() {
       await logoutUser();
       navControl?.refreshAuth();
       const currentMeta = NAV_ITEMS.find((item) => item.id === activeViewId);
-      if (currentMeta?.requiresAuth) {
+      if (currentMeta?.requiresAuth && !isAuthBypassedForTab(currentMeta.id)) {
         activeViewId = 'dashboard';
         navControl?.setActive('dashboard');
         renderView();
@@ -90,7 +97,11 @@ function renderView() {
   const activeMeta = NAV_ITEMS.find((item) => item.id === activeViewId) || NAV_ITEMS[0];
   const renderSection = VIEW_RENDERERS[activeMeta.id];
 
-  renderSection(mainEl, activeMeta, getSessionUser());
+  renderSection(mainEl, activeMeta, {
+    user: getSessionUser(),
+    selectedTreeId,
+    onNavigate: navigateToTab,
+  });
 
   const section = mainEl.firstElementChild;
   if (section) {

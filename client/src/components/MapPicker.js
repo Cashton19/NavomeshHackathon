@@ -4,11 +4,11 @@ import 'leaflet/dist/leaflet.css';
 const DEFAULT_CENTER = [20.5937, 78.9629];
 const DEFAULT_ZOOM = 5;
 
-function createTreePinIcon() {
+export function createTreePinIcon(pinBgClasses = 'bg-emerald-600') {
   return L.divIcon({
     className: 'tree-map-pin',
     html: `
-      <div class="flex items-center justify-center w-8 h-8 -mt-8 -ml-4 rounded-full bg-emerald-600 text-white shadow-md border-2 border-white">
+      <div class="flex items-center justify-center w-8 h-8 -mt-8 -ml-4 rounded-full ${pinBgClasses} text-white shadow-md border-2 border-white">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-7m0 0c-3 0-5-2-5-5 0-2.5 2-4.5 5-6 3 1.5 5 3.5 5 6 0 3-2 5-5 5z"/>
         </svg>
