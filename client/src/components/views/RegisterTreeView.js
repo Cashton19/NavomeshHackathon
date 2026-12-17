@@ -1,6 +1,7 @@
 import { createTree, fetchMyTrees } from '../../api/treesApi.js';
 import { isAuthBypassedForTab } from '../../config/devFlags.js';
 import { isAuthenticated } from '../../utils/authSession.js';
+import { escapeHtml, getTodayDateString } from '../../utils/formatters.js';
 import { mountMapPicker } from '../MapPicker.js';
 import { renderSectionShell } from '../SectionShell.js';
 
@@ -11,20 +12,6 @@ const STATUS_BADGE_MAP = {
   'needs-care': { label: 'Alive (Needs Care)', classes: 'bg-amber-100 text-amber-800' },
   dead: { label: 'Dead', classes: 'bg-rose-100 text-rose-800' },
 };
-
-function getTodayDateString() {
-  const now = new Date();
-  const offsetMs = now.getTimezoneOffset() * 60000;
-  return new Date(now.getTime() - offsetMs).toISOString().slice(0, 10);
-}
-
-function escapeHtml(value) {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
 
 /**
  * Render the Register a Tree form, GPS/map selector, and user tree preview list.
